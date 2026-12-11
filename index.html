@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Recruitment — Lentera Biru</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Konfigurasi Tailwind: Palet Lentera Biru & Font Inter -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        lentera: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            200: '#bae0fd',
+                            300: '#7cc8fb',
+                            400: '#36aef8',
+                            500: '#0c93e9',
+                            600: '#0074c7',
+                            700: '#015ca1',
+                            800: '#064e85',
+                            900: '#0b426e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Utilitas aksesibel untuk menyembunyikan elemen secara visual */
+        .visually-hidden:where(:not(:focus-within, :active)) {
+            position: absolute !important;
+            clip-path: inset(50%) !important;
+            overflow: hidden !important;
+            width: 1px !important;
+            height: 1px !important;
+            margin: -1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            white-space: nowrap !important;
+        }
+
+        /* Skip link focus style */
+        .skip-link:focus {
+            position: fixed;
+            top: 0.75rem;
+            left: 0.75rem;
+            z-index: 60;
+            padding: 0.625rem 1rem;
+            border-radius: 0.75rem;
+            background: #0074c7;
+            color: #ffffff;
+            font-size: 0.875rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgb(15 23 42 / 0.18);
+        }
+
+        /* Pastikan kontrol form berukuran nyaman di mobile & menjaga fokus terlihat */
+        input:not([type="checkbox"]):not([type="radio"]),
+        textarea {
+            font-size: max(1rem, 0.875rem);
+        }
+
+        :where(a, button, input, textarea, summary):focus-visible {
+            outline: 2px solid #0074c7;
+            outline-offset: 2px;
+        }
+
+        /* Feedback validasi non-intrusif setelah interaksi */
+        .field-control:is(:user-invalid, .field-invalid) {
+            border-color: #e11d48;
+            background-color: #fff1f2;
+        }
+
+        /* Native modal dialog top-layer & scroll containment */
+        dialog#successModal {
+            margin: auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            max-width: 28rem;
+            width: calc(100% - 2rem);
+            overflow: visible;
+        }
+
+        dialog#successModal[open] {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        dialog#successModal:modal {
+            overscroll-behavior: contain;
+        }
+
+        dialog#successModal::backdrop {
+            overflow: hidden;
+            overscroll-behavior: contain;
+            background-color: rgb(15 23 42 / 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Transisi opacity untuk live-region feedback salin kode */
+        .copy-feedback {
+            opacity: 0;
+            transition: opacity 0.18s ease;
+        }
+
+        .copy-feedback[data-visible="true"] {
+            opacity: 1;
+        }
+
+        #copyCodeBtn .icon-check {
+            display: none;
+        }
+
+        #copyCodeBtn[data-copied] .icon-copy {
+            display: none;
+        }
+
+        #copyCodeBtn[data-copied] .icon-check {
+            display: inline;
+            color: #059669;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-lentera-100 selection:text-lentera-900">
+
+    <a href="#main-content" class="skip-link visually-hidden">Langsung ke konten utama</a>
+
+    <!-- Latar Belakang Dekoratif Sangat Halus -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[42rem] h-[22rem] bg-gradient-to-b from-lentera-200/40 to-transparent rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-80 h-80 bg-sky-100/50 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- ==================== HEADER & NAVIGASI STICKY ==================== -->
+    <header class="sticky top-0 z-40 w-full bg-white/80 backdrop-blur-md border-b border-slate-200/70">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo (Klik untuk ke Beranda) -->
+            <button type="button" data-nav="home" class="flex items-center gap-2.5 text-left group rounded-xl">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-lentera-500 to-lentera-700 flex items-center justify-center text-white shadow-sm shadow-lentera-600/25 group-hover:scale-105 transition-transform">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18h6"/>
+                        <path d="M10 22h4"/>
+                        <path d="M12 2v1"/>
+                        <path d="M12 7a5 5 0 0 1 5 5c0 2-1 3.5-2 4.5-.5.5-1 1-1 1.5H10c0-.5-.5-1-1-1.5-1-1-2-2.5-2-4.5a5 5 0 0 1 5-5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-bold text-base tracking-tight text-slate-900 block leading-tight">Lentera Biru</span>
+                    <span class="text-[11px] text-slate-500 font-medium block">Open Recruitment 2026</span>
+                </div>
+            </button>
+
+            <!-- Navigasi Desktop -->
+            <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/60">
+                <button type="button" data-nav="home" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                    Beranda
+                </button>
+                <button type="button" data-nav="jurnalis" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all">
+                    Jurnalis
+                </button>
+                <button type="button" data-nav="desain" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all">
+                    Desain Grafis
+                </button>
+            </nav>
+
+            <!-- Tombol CTA Header -->
+            <button type="button" data-nav="form"
+                class="nav-cta px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-lentera-600 hover:bg-lentera-700 shadow-sm shadow-lentera-600/20 transition-all">
+                Daftar Sekarang
+            </button>
+        </div>
+
+        <!-- Navigasi Mobile (Tab Ringkas di Bawah Header) -->
+        <nav aria-label="Navigasi Mobile" class="md:hidden border-t border-slate-100 bg-white/95 px-3 py-2">
+            <div class="grid grid-cols-4 gap-1">
+                <button type="button" data-nav="home" class="nav-tab py-1.5 px-2 rounded-lg text-[11px] font-medium text-center transition-all">
+                    Beranda
+                </button>
+                <button type="button" data-nav="jurnalis" class="nav-tab py-1.5 px-2 rounded-lg text-[11px] font-medium text-center transition-all">
+                    Jurnalis
+                </button>
+                <button type="button" data-nav="desain" class="nav-tab py-1.5 px-2 rounded-lg text-[11px] font-medium text-center transition-all">
+                    Desain
+                </button>
+                <button type="button" data-nav="form" class="nav-tab py-1.5 px-2 rounded-lg text-[11px] font-medium text-center transition-all">
+                    Formulir
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main id="main-content" tabindex="-1" class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 focus:outline-none">
+
+        <!-- ======================================================= -->
+        <!-- PAGE 1: BERANDA SEDERHANA                               -->
+        <!-- ======================================================= -->
+        <section id="page-home" class="space-y-10">
+            <!-- Hero Section Minimalis -->
+            <div class="text-center max-w-2xl mx-auto pt-2 sm:pt-4">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-lentera-200/80 shadow-xs mb-5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+                    <span class="text-xs font-semibold text-lentera-800">Open Recruitmen Jurnalis Lentera Biru Dibuka</span>
+                </div>
+
+                <h1 tabindex="-1" class="page-heading text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15] mb-4 focus:outline-none">
+                    Ruang Belajar &amp; Berkarya <span class="text-transparent bg-clip-text bg-gradient-to-r from-lentera-600 to-sky-500">Lentera Biru</span>
+                </h1>
+
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-7">
+                    Gabung bersama komunitas kreatif dan literasi kami. Fokus pada dua kelas pilihan yang terarah, santai, dan berbasis praktik langsung dari nol.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button type="button" data-nav="form"
+                        class="w-full sm:w-auto px-7 py-3.5 rounded-xl text-sm font-semibold text-white bg-lentera-600 hover:bg-lentera-700 shadow-lg shadow-lentera-600/20 transition-all">
+                        Isi Formulir Pendaftaran
+                    </button>
+                    <a href="#daftar-kelas"
+                        class="w-full sm:w-auto px-6 py-3.5 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all">
+                        Lihat Pilihan Kelas
+                    </a>
+                </div>
+            </div>
+
+            <!-- Pilihan 2 Kelas (Bento Cards) -->
+            <div id="daftar-kelas" class="scroll-mt-24">
+                <div class="flex items-end justify-between mb-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Dua Kelas Fokus</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Pelajari silabus materi sebelum menentukan pilihanmu.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Kartu 1: Jurnalis -->
+                    <article class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-lentera-200 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-12 h-12 rounded-2xl bg-lentera-50 text-lentera-600 flex items-center justify-center border border-lentera-100">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+                                        <path d="M18 14h-8"/>
+                                        <path d="M15 18h-5"/>
+                                        <path d="M10 6h8v4h-8V6Z"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+                                    5 Modul Praktik
+                                </span>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Kelas Jurnalis</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                                Mengasah kepekaan fakta dan teknik peliputan—mulai dari riset berita, teknik wawancara, penulisan <em>straight news</em>, hingga <em>feature</em>.
+                            </p>
+
+                            <div class="flex flex-wrap gap-1.5 mb-6">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-slate-600">Reportase</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-slate-600">Wawancara</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-slate-600">Berita &amp; Feature</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex items-center gap-2.5">
+                            <button type="button" data-nav="jurnalis"
+                                class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition-colors">
+                                Lihat Materi
+                            </button>
+                            <button type="button" data-select-kelas="Jurnalis"
+                                class="select-and-register-btn flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white bg-lentera-600 hover:bg-lentera-700 transition-colors">
+                                Pilih Kelas
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Kartu 2: Desain Grafis -->
+                    <article class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-sky-200 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-100">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                                        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                                        <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                                        <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+                                    5 Modul Proyek
+                                </span>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Kelas Desain Grafis</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                                Merancang komunikasi visual yang rapi dan menarik—mulai dari tata letak, warna, tipografi, hingga konten media sosial &amp; branding.
+                            </p>
+
+                            <div class="flex flex-wrap gap-1.5 mb-6">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-slate-600">Komposisi</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-slate-600">Warna &amp; Tipografi</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-slate-600">Sosial Media</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex items-center gap-2.5">
+                            <button type="button" data-nav="desain"
+                                class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition-colors">
+                                Lihat Materi
+                            </button>
+                            <button type="button" data-select-kelas="Desain Grafis"
+                                class="select-and-register-btn flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 transition-colors">
+                                Pilih Kelas
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Alur Pendaftaran Ringkas -->
+            <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-5 text-center sm:text-left">Alur Bergabung</h2>
+                <ol class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <li class="flex items-start gap-3.5">
+                        <span class="w-8 h-8 rounded-xl bg-lentera-50 text-lentera-700 border border-lentera-100 font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">01</span>
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">Pelajari Materi</h3>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Buka detail silabus Jurnalis atau Desain Grafis sesuai minatmu.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3.5">
+                        <span class="w-8 h-8 rounded-xl bg-lentera-50 text-lentera-700 border border-lentera-100 font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">02</span>
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">Kirim Formulir</h3>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Isi data diri dan motivasi singkat. Proses kurang dari 2 menit.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3.5">
+                        <span class="w-8 h-8 rounded-xl bg-lentera-50 text-lentera-700 border border-lentera-100 font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">03</span>
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">Mulai Kelas</h3>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Simpan kode registrasi dan tunggu undangan grup kelas dari tim kami.</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PAGE 2: MATERI KELAS JURNALIS                           -->
+        <!-- ======================================================= -->
+        <section id="page-jurnalis" class="hidden space-y-6" hidden>
+            <!-- Navigasi Kembali -->
+            <div class="flex items-center justify-between">
+                <button type="button" data-nav="home"
+                    class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-lentera-600 transition-colors rounded-lg py-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    Kembali ke Beranda
+                </button>
+                <span class="text-xs font-semibold text-lentera-700 bg-lentera-50 px-3 py-1 rounded-full border border-lentera-100">
+                    Silabus 2026
+                </span>
+            </div>
+
+            <!-- Kartu Header Kelas -->
+            <div class="bg-gradient-to-br from-lentera-600 via-lentera-700 to-lentera-900 rounded-3xl p-6 sm:p-9 text-white shadow-lg shadow-lentera-900/10">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                    <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+                            <path d="M18 14h-8"/>
+                            <path d="M15 18h-5"/>
+                            <path d="M10 6h8v4h-8V6Z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 tabindex="-1" class="page-heading text-2xl sm:text-3xl font-bold tracking-tight focus:outline-none">Kelas Jurnalis</h1>
+                        <p class="text-sm text-lentera-100 mt-1.5 max-w-2xl leading-relaxed">
+                            Belajar meliput peristiwa, mewawancarai narasumber, dan menyajikan informasi yang akurat, berimbang, serta menarik dibaca publik.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Info Kelas -->
+                <div class="grid grid-cols-3 gap-3 mt-7 pt-6 border-t border-white/15 text-center sm:text-left">
+                    <div>
+                        <span class="block text-[11px] text-lentera-200 uppercase tracking-wider">Durasi</span>
+                        <span class="text-sm sm:text-base font-semibold">5 Pertemuan</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] text-lentera-200 uppercase tracking-wider">Level</span>
+                        <span class="text-sm sm:text-base font-semibold">Pemula – Mahir</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] text-lentera-200 uppercase tracking-wider">Output</span>
+                        <span class="text-sm sm:text-base font-semibold">Liputan &amp; Publikasi</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar 5 Materi -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900 mb-1">Materi yang Akan Diterima</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mb-6">Setiap sesi dilengkapi simulasi peliputan dan diskusi langsung bersama mentor jurnalis.</p>
+
+                <ol class="space-y-3.5">
+                    <li class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex gap-4">
+                        <span class="w-9 h-9 rounded-xl bg-lentera-600 text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">01</span>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Dasar Jurnalistik &amp; Kode Etik Pers</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Memahami nilai berita (<em>news value</em>), prinsip 5W+1H, verifikasi fakta, anti-hoaks, serta etika kerja seorang jurnalis.</p>
+                        </div>
+                    </li>
+
+                    <li class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex gap-4">
+                        <span class="w-9 h-9 rounded-xl bg-lentera-600 text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">02</span>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Teknik Reportase &amp; Wawancara Narasumber</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Cara riset pra-liputan, menyusun daftar pertanyaan tajam, teknik observasi lapangan, dan etika mengutip pernyataan narasumber.</p>
+                        </div>
+                    </li>
+
+                    <li class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex gap-4">
+                        <span class="w-9 h-9 rounded-xl bg-lentera-600 text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">03</span>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Penulisan Berita (Straight News &amp; Hard News)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Menerapkan struktur piramida terbalik, meracik judul dan teras berita (<em>lead</em>) yang kuat, padat, dan langsung pada inti peristiwa.</p>
+                        </div>
+                    </li>
+
+                    <li class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex gap-4">
+                        <span class="w-9 h-9 rounded-xl bg-lentera-600 text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">04</span>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Penulisan Feature &amp; Berita Digital</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Mengemas liputan mendalam dengan gaya bertutur (<em>human interest</em>) serta adaptasi berita untuk media daring dan media sosial.</p>
+                        </div>
+                    </li>
+
+                    <li class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex gap-4">
+                        <span class="w-9 h-9 rounded-xl bg-lentera-600 text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">05</span>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Penyuntingan Redaksi &amp; Publikasi Liputan</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Sesi bedah naskah bersama redaktur dan publikasi hasil liputan peserta di kanal berita resmi Lentera Biru.</p>
+                        </div>
+                    </li>
+                </ol>
+
+                <!-- Fasilitas Peserta -->
+                <div class="mt-6 p-4 rounded-2xl bg-lentera-50/70 border border-lentera-100 flex flex-wrap gap-3 justify-between items-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-lentera-800">Fasilitas:</span>
+                    <div class="flex flex-wrap gap-2 text-xs font-medium text-lentera-900">
+                        <span class="px-3 py-1 rounded-lg bg-white border border-lentera-200/70">Modul PDF</span>
+                        <span class="px-3 py-1 rounded-lg bg-white border border-lentera-200/70">Simulasi Liputan</span>
+                        <span class="px-3 py-1 rounded-lg bg-white border border-lentera-200/70">E-Sertifikat</span>
+                        <span class="px-3 py-1 rounded-lg bg-white border border-lentera-200/70">Publikasi Berita</span>
+                    </div>
+                </div>
+
+                <!-- CTA Bawah -->
+                <div class="mt-7 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button type="button" data-nav="desain"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-lentera-700 hover:bg-slate-100 transition-colors">
+                        Bandingkan dengan Desain Grafis &rarr;
+                    </button>
+                    <button type="button" data-select-kelas="Jurnalis"
+                        class="select-and-register-btn w-full sm:w-auto px-7 py-3 rounded-xl text-sm font-semibold text-white bg-lentera-600 hover:bg-lentera-700 shadow-md shadow-lentera-600/20 transition-all">
+                        Daftar Kelas Jurnalis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PAGE 3: MATERI KELAS DESAIN GRAFIS                      -->
+        <!-- ======================================================= -->
+        <section id="page-desain" class="hidden space-y-6" hidden>
+            <!-- Navigasi Kembali -->
+            <div class="flex items-center justify-between">
+                <button type="button" data-nav="home"
+                    class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-lentera-600 transition-colors rounded-lg py-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    Kembali ke Beranda
+                </button>
+                <span class="text-xs font-semibold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
+                    Silabus 2026
+                </span>
+            </div>
+
+            <!-- Kartu Header Kelas -->
+            <div class="bg-gradient-to-br from-sky-600 via-lentera-600 to-lentera-800 rounded-3xl p-6 sm:p-9 text-white shadow-lg shadow-sky-900/10">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                    <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 tabindex="-1" class="page-heading text-2xl sm:text-3xl font-bold tracking-tight focus:outline-none">Kelas Desain Grafis</h1>
+                        <p class="text-sm text-sky-100 mt-1.5 max-w-2xl leading-relaxed">
+                            Mempelajari fondasi desain visual modern yang estetis dan komunikatif, dapat diikuti menggunakan Figma, Canva, maupun Illustrator.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Info Kelas -->
+                <div class="grid grid-cols-3 gap-3 mt-7 pt-6 border-t border-white/15 text-center sm:text-left">
+                    <div>
+                        <span class="block text-[11px] text-sky-200 uppercase tracking-wider">Durasi</span>
+                        <span class="text-sm sm:text-base font-semibold">5 Pertemuan</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] text-sky-200 uppercase tracking-wider">Tools</span>
+                        <span class="text-sm sm:text-base font-semibold">Figma / Canva / AI</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] text-sky-200 uppercase tracking-wider">Output</span>
+                        <span class="text-sm sm:text-base font-semibold">Portofolio Visual</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar 5 Materi -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900 mb-1">Materi yang Akan Diterima</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mb-6">Fokus pada pemahaman prinsip desain yang bisa diterapkan di aplikasi apa pun.</p>
+
+                <ol class="space-y-3.5">
+                    <li class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex gap-4">
+                        <span class="w-9 h-9 rounded-xl bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">01</span>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Prinsip Dasar Desain &amp; Komposisi</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Memahami hierarki visual, keseimbangan (<em>balance</em>), ruang kosong (<em>whitespace</em>), kontras, dan penggunaan sistem grid.</p>
+                        </div>
+                    </li>
+
+                    <li class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex gap-4">
+                        <span class="w-9 h-9 rounded-xl bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">02</span>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Teori Warna &amp; Tipografi</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Psikologi warna, meracik palet warna yang harmonis, serta seni memadukan huruf (<em>font pairing</em>) agar nyaman dibaca.</p>
+                        </div>
+                    </li>
+
+                    <li class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex gap-4">
+                        <span class="w-9 h-9 rounded-xl bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">03</span>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Desain Poster &amp; Konten Media Sosial</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Praktik membuat poster kegiatan, <em>carousel</em> edukasi Instagram, serta infografis ringan yang informatif dan rapi.</p>
+                        </div>
+                    </li>
+
+                    <li class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex gap-4">
+                        <span class="w-9 h-9 rounded-xl bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">04</span>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Identitas Visual &amp; Mini Branding</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Mengenal elemen logo, konsistensi gaya visual komunitas, hingga menyusun panduan desain sederhana (<em>brand guideline</em>).</p>
+                        </div>
+                    </li>
+
+                    <li class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex gap-4">
+                        <span class="w-9 h-9 rounded-xl bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">05</span>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Proyek Kampanye &amp; Review Portofolio</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Mengerjakan studi kasus nyata bersama tim Lentera Biru, sesi kritik desain yang membangun, dan pengemasan portofolio.</p>
+                        </div>
+                    </li>
+                </ol>
+
+                <!-- Fasilitas Peserta -->
+                <div class="mt-6 p-4 rounded-2xl bg-sky-50/70 border border-sky-100 flex flex-wrap gap-3 justify-between items-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-800">Fasilitas:</span>
+                    <div class="flex flex-wrap gap-2 text-xs font-medium text-sky-900">
+                        <span class="px-3 py-1 rounded-lg bg-white border border-sky-200/70">Aset &amp; Template</span>
+                        <span class="px-3 py-1 rounded-lg bg-white border border-sky-200/70">Feedback Desain</span>
+                        <span class="px-3 py-1 rounded-lg bg-white border border-sky-200/70">E-Sertifikat</span>
+                        <span class="px-3 py-1 rounded-lg bg-white border border-sky-200/70">Portofolio Akhir</span>
+                    </div>
+                </div>
+
+                <!-- CTA Bawah -->
+                <div class="mt-7 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button type="button" data-nav="jurnalis"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-lentera-700 hover:bg-slate-100 transition-colors">
+                        &larr; Bandingkan dengan Jurnalis
+                    </button>
+                    <button type="button" data-select-kelas="Desain Grafis"
+                        class="select-and-register-btn w-full sm:w-auto px-7 py-3 rounded-xl text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 shadow-md shadow-sky-600/20 transition-all">
+                        Daftar Kelas Desain Grafis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PAGE 4: FORMULIR PENDAFTARAN                            -->
+        <!-- ======================================================= -->
+        <section id="page-form" class="hidden max-w-2xl mx-auto" hidden>
+            <!-- Header Formulir -->
+            <div class="text-center mb-7">
+                <h1 tabindex="-1" id="form-heading" class="page-heading text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight focus:outline-none">Formulir Open Recruitment</h1>
+                <p class="text-sm text-slate-500 mt-1.5">Lengkapi data di bawah ini untuk bergabung bersama Lentera Biru.</p>
+            </div>
+
+            <!-- Progress Bar Ringan -->
+            <div class="mb-6 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+                <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-2">
+                    <label for="formProgressElement">Progres Pengisian</label>
+                    <span id="progressText" class="text-lentera-600 font-bold">0%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-lentera-600 to-sky-400 rounded-full transition-all duration-300 ease-out w-0"></div>
+                </div>
+                <progress id="formProgressElement" max="100" value="0" class="visually-hidden">0%</progress>
+            </div>
+
+            <!-- Kartu Form Utama -->
+            <form id="recruitmentForm" action="/api/submit" method="POST" aria-labelledby="form-heading" novalidate class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <!-- Honeypot anti-spam -->
+                <div class="visually-hidden" aria-hidden="true">
+                    <label for="website">Jangan isi kolom ini</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
+                <!-- Banner Error Pengiriman Server -->
+                <div id="submitErrorBanner" role="alert" class="hidden m-6 sm:m-8 mb-0 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <p id="submitErrorText" class="leading-relaxed"></p>
+                </div>
+
+                <!-- Bagian 1: Pilihan Kelas & Pengalaman -->
+                <div class="p-6 sm:p-8 border-b border-slate-100">
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="w-7 h-7 rounded-lg bg-lentera-50 text-lentera-700 font-bold text-xs flex items-center justify-center border border-lentera-100" aria-hidden="true">01</span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Pilih Kelas Minat</h2>
+                            <p class="text-xs text-slate-500">Pilih satu kelas yang paling sesuai dengan minatmu.</p>
+                        </div>
+                    </div>
+
+                    <!-- Radio Card 2 Kelas -->
+                    <fieldset>
+                        <legend class="visually-hidden">Pilihan Kelas</legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <!-- Opsi 1: Jurnalis -->
+                            <label class="relative flex flex-col justify-between p-4 rounded-2xl border-2 border-slate-200 cursor-pointer transition-all hover:border-lentera-300 has-[:checked]:border-lentera-600 has-[:checked]:bg-lentera-50/50 group">
+                                <input type="radio" id="kelas-jurnalis" name="kelas" value="Jurnalis" class="visually-hidden form-track" data-error="err-kelas" required>
+                                <div>
+                                    <div class="flex items-center justify-between mb-2.5">
+                                        <span class="w-9 h-9 rounded-xl bg-lentera-50 text-lentera-600 flex items-center justify-center group-has-[:checked]:bg-lentera-600 group-has-[:checked]:text-white transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+                                                <path d="M18 14h-8"/>
+                                                <path d="M15 18h-5"/>
+                                                <path d="M10 6h8v4h-8V6Z"/>
+                                            </svg>
+                                        </span>
+                                        <span class="w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center group-has-[:checked]:border-lentera-600 group-has-[:checked]:bg-lentera-600 transition-colors" aria-hidden="true">
+                                            <svg class="w-3 h-3 text-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="20 6 9 17 4 12"/>
+                                            </svg>
+                                        </span>
+                                    </div>
+                                    <span class="font-bold text-slate-900 text-sm block">Kelas Jurnalis</span>
+                                    <span class="text-xs text-slate-500 mt-0.5 block">Reportase, wawancara, berita, &amp; feature.</span>
+                                </div>
+                                <div class="mt-3 pt-2.5 border-t border-slate-200/60 flex justify-between items-center">
+                                    <span class="text-[11px] text-slate-400">5 Modul</span>
+                                    <button type="button" data-open-page="jurnalis" class="open-syllabus-btn text-xs font-semibold text-lentera-600 hover:underline">
+                                        Lihat Materi &rarr;
+                                    </button>
+                                </div>
+                            </label>
+
+                            <!-- Opsi 2: Desain Grafis -->
+                            <label class="relative flex flex-col justify-between p-4 rounded-2xl border-2 border-slate-200 cursor-pointer transition-all hover:border-sky-300 has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50/50 group">
+                                <input type="radio" id="kelas-desain" name="kelas" value="Desain Grafis" class="visually-hidden form-track" data-error="err-kelas" required>
+                                <div>
+                                    <div class="flex items-center justify-between mb-2.5">
+                                        <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-has-[:checked]:bg-sky-600 group-has-[:checked]:text-white transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                                                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                                                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                                                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                                                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                                            </svg>
+                                        </span>
+                                        <span class="w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center group-has-[:checked]:border-sky-600 group-has-[:checked]:bg-sky-600 transition-colors" aria-hidden="true">
+                                            <svg class="w-3 h-3 text-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="20 6 9 17 4 12"/>
+                                            </svg>
+                                        </span>
+                                    </div>
+                                    <span class="font-bold text-slate-900 text-sm block">Kelas Desain Grafis</span>
+                                    <span class="text-xs text-slate-500 mt-0.5 block">Tata letak, tipografi, poster, &amp; branding.</span>
+                                </div>
+                                <div class="mt-3 pt-2.5 border-t border-slate-200/60 flex justify-between items-center">
+                                    <span class="text-[11px] text-slate-400">5 Modul</span>
+                                    <button type="button" data-open-page="desain" class="open-syllabus-btn text-xs font-semibold text-sky-600 hover:underline">
+                                        Lihat Materi &rarr;
+                                    </button>
+                                </div>
+                            </label>
+                        </div>
+                        <p id="err-kelas" class="hidden text-xs text-rose-600 mt-2 font-medium">Silakan pilih salah satu kelas terlebih dahulu.</p>
+                    </fieldset>
+
+                    <!-- Tingkat Pengalaman -->
+                    <fieldset class="mt-6 pt-5 border-t border-slate-100">
+                        <legend class="block text-sm font-medium text-slate-700 mb-2.5">Tingkat Pengalaman Saat Ini</legend>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="level" value="Pemula (Baru Belajar)" class="visually-hidden peer" checked>
+                                <span class="inline-block px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 bg-slate-50 peer-checked:bg-lentera-600 peer-checked:text-white peer-checked:border-lentera-600 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-lentera-600 transition-all">
+                                    Pemula (Baru Belajar)
+                                </span>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="level" value="Menengah" class="visually-hidden peer">
+                                <span class="inline-block px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 bg-slate-50 peer-checked:bg-lentera-600 peer-checked:text-white peer-checked:border-lentera-600 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-lentera-600 transition-all">
+                                    Menengah
+                                </span>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="level" value="Mahir / Berpengalaman" class="visually-hidden peer">
+                                <span class="inline-block px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 bg-slate-50 peer-checked:bg-lentera-600 peer-checked:text-white peer-checked:border-lentera-600 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-lentera-600 transition-all">
+                                    Mahir / Berpengalaman
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- Bagian 2: Data Diri -->
+                <div class="p-6 sm:p-8 border-b border-slate-100">
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="w-7 h-7 rounded-lg bg-lentera-50 text-lentera-700 font-bold text-xs flex items-center justify-center border border-lentera-100" aria-hidden="true">02</span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Data Diri Peserta</h2>
+                            <p class="text-xs text-slate-500">Gunakan email dan WhatsApp aktif untuk informasi jadwal kelas.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Nama Lengkap -->
+                        <div class="sm:col-span-2">
+                            <label for="nama" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">
+                                Nama Lengkap <span class="text-rose-500" aria-hidden="true">*</span>
+                            </label>
+                            <input type="text" id="nama" name="nama" required autocomplete="name" enterkeyhint="next"
+                                placeholder="Contoh: Raka Pratama" data-error="err-nama"
+                                class="field-control form-track w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lentera-500/20 focus:border-lentera-500 transition-all">
+                            <p id="err-nama" class="hidden text-xs text-rose-600 mt-1">Nama lengkap wajib diisi.</p>
+                        </div>
+
+                        <!-- Email -->
+                        <div>
+                            <label for="email" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">
+                                Alamat Email <span class="text-rose-500" aria-hidden="true">*</span>
+                            </label>
+                            <input type="email" id="email" name="email" required autocomplete="email" inputmode="email"
+                                autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next"
+                                placeholder="nama@email.com" data-error="err-email"
+                                class="field-control form-track w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lentera-500/20 focus:border-lentera-500 transition-all">
+                            <p id="err-email" class="hidden text-xs text-rose-600 mt-1">Masukkan alamat email yang valid (mis. nama@email.com).</p>
+                        </div>
+
+                        <!-- WhatsApp -->
+                        <div>
+                            <label for="whatsapp" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">
+                                Nomor WhatsApp <span class="text-rose-500" aria-hidden="true">*</span>
+                            </label>
+                            <input type="tel" id="whatsapp" name="whatsapp" required autocomplete="tel" inputmode="tel" enterkeyhint="next"
+                                placeholder="0812xxxxxxxx" data-error="err-whatsapp"
+                                class="field-control form-track w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lentera-500/20 focus:border-lentera-500 transition-all">
+                            <p id="err-whatsapp" class="hidden text-xs text-rose-600 mt-1">Masukkan nomor WhatsApp aktif (10–16 digit).</p>
+                        </div>
+
+                        <!-- Asal Instansi -->
+                        <div>
+                            <label for="instansi" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">
+                                Instansi / Status <span class="text-rose-500" aria-hidden="true">*</span>
+                            </label>
+                            <input type="text" id="instansi" name="instansi" required autocomplete="organization" enterkeyhint="next"
+                                placeholder="Pelajar / Mahasiswa / Umum" data-error="err-instansi"
+                                class="field-control form-track w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lentera-500/20 focus:border-lentera-500 transition-all">
+                            <p id="err-instansi" class="hidden text-xs text-rose-600 mt-1">Asal instansi atau status wajib diisi.</p>
+                        </div>
+
+                        <!-- Instagram -->
+                        <div>
+                            <label for="instagram" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">
+                                Instagram <span class="text-slate-400 font-normal text-xs">(Opsional)</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm" aria-hidden="true">@</span>
+                                <input type="text" id="instagram" name="instagram" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next"
+                                    placeholder="lenterabiru.id" data-error="err-instagram"
+                                    class="field-control w-full pl-8 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lentera-500/20 focus:border-lentera-500 transition-all">
+                            </div>
+                            <p id="err-instagram" class="hidden text-xs text-rose-600 mt-1">Gunakan username Instagram valid tanpa spasi.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian 3: Motivasi & Portofolio -->
+                <div class="p-6 sm:p-8 bg-slate-50/50">
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="w-7 h-7 rounded-lg bg-lentera-50 text-lentera-700 font-bold text-xs flex items-center justify-center border border-lentera-100" aria-hidden="true">03</span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Motivasi &amp; Karya</h2>
+                            <p class="text-xs text-slate-500">Ceritakan secara singkat harapanmu mengikuti kelas ini.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Portofolio Dinamis -->
+                        <div>
+                            <label for="portofolio" id="portofolioLabel" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">
+                                Tautan Portofolio / Contoh Karya <span class="text-slate-400 font-normal text-xs">(Opsional)</span>
+                            </label>
+                            <p id="portofolioHint" class="text-xs text-slate-500 mb-1.5">Boleh dikosongkan jika kamu pemula dan belum memiliki portofolio.</p>
+                            <input type="url" id="portofolio" name="portofolio" inputmode="url" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next"
+                                placeholder="https://drive.google.com/... atau tautan karya"
+                                aria-describedby="portofolioHint" data-error="err-portofolio"
+                                class="field-control w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lentera-500/20 focus:border-lentera-500 transition-all">
+                            <p id="err-portofolio" class="hidden text-xs text-rose-600 mt-1">Masukkan URL lengkap yang valid, diawali https:// atau http://.</p>
+                        </div>
+
+                        <!-- Motivasi -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="motivasi" class="block text-xs sm:text-sm font-medium text-slate-700">
+                                    Alasan Ingin Bergabung <span class="text-rose-500" aria-hidden="true">*</span>
+                                </label>
+                                <span id="charCount" class="text-xs text-slate-400">0 / 300</span>
+                            </div>
+                            <textarea id="motivasi" name="motivasi" rows="4" minlength="15" maxlength="300" required enterkeyhint="done"
+                                placeholder="Tuliskan minat atau target yang ingin kamu capai di kelas Lentera Biru..."
+                                data-error="err-motivasi"
+                                class="field-control form-track w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lentera-500/20 focus:border-lentera-500 transition-all resize-y"></textarea>
+                            <p id="err-motivasi" class="hidden text-xs text-rose-600 mt-1">Ceritakan motivasimu minimal 15 karakter.</p>
+                        </div>
+
+                        <!-- Komitmen -->
+                        <div>
+                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-lentera-300 transition-colors">
+                                <input type="checkbox" id="komitmen" name="komitmen" required data-error="err-komitmen"
+                                    class="form-track mt-0.5 w-4 h-4 rounded border-slate-300 text-lentera-600 accent-lentera-600 cursor-pointer">
+                                <span class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    Saya berkomitmen mengikuti rangkaian kelas dan aktif berkolaborasi bersama <strong class="text-slate-800">Lentera Biru</strong>.
+                                </span>
+                            </label>
+                            <p id="err-komitmen" class="hidden text-xs text-rose-600 mt-1.5 font-medium">Kamu perlu menyetujui pernyataan komitmen ini.</p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="mt-7 flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
+                        <button type="reset" id="resetBtn"
+                            class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition-colors">
+                            Reset
+                        </button>
+                        <button type="submit" id="submitBtn"
+                            class="w-full sm:w-auto px-7 py-3 rounded-xl text-sm font-semibold text-white bg-lentera-600 hover:bg-lentera-700 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-lentera-600/20 transition-all flex items-center justify-center gap-2">
+                            <span id="submitBtnText">Kirim Pendaftaran</span>
+                            <svg id="submitSendIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="22" y1="2" x2="11" y2="13"/>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                            <svg id="submitSpinnerIcon" xmlns="http://www.w3.org/2000/svg" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" stroke-opacity="0.25"/>
+                                <path d="M22 12a10 10 0 0 0-10-10" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER MINIMALIS ==================== -->
+    <footer class="w-full border-t border-slate-200/70 bg-white/60 py-6 px-4 text-center">
+        <p class="text-xs text-slate-400">
+            &copy; 2026 <strong class="font-semibold text-slate-600">Lentera Biru</strong> &mdash; Komunitas Kreatif &amp; Literasi.
+        </p>
+    </footer>
+
+    <!-- ==================== NATIVE MODAL DIALOG SUKSES ==================== -->
+    <dialog id="successModal" closedby="any" aria-labelledby="successModalTitle">
+        <div class="bg-white rounded-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+            </div>
+
+            <h1 id="successModalTitle" class="text-xl font-bold text-slate-900 mb-1.5">Pendaftaran Berhasil!</h1>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                Terima kasih <strong id="modalNama" class="text-slate-900"></strong>, pendaftaranmu untuk <strong id="modalKelas" class="text-lentera-700"></strong> telah tercatat ke spreadsheet tim kami.
+            </p>
+
+            <!-- Kode Registrasi -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6">
+                <span class="block text-xs text-slate-500 mb-1">Nomor Registrasi</span>
+                <div class="flex items-center justify-center gap-2">
+                    <code id="regCode" class="text-lg font-bold tracking-wider text-lentera-700">LB-2026-0000</code>
+                    <button type="button" id="copyCodeBtn" command="--copy" commandfor="regCode" aria-label="Salin nomor registrasi"
+                        class="min-w-8 min-h-8 p-1.5 rounded-lg text-slate-500 hover:text-lentera-600 hover:bg-lentera-50 transition-colors inline-flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon-copy w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon-check w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <span id="copyFeedback" role="status" data-visible="false" class="copy-feedback text-xs text-emerald-600 font-medium mt-1 block min-h-4"></span>
+            </div>
+
+            <form method="dialog">
+                <button type="submit" id="closeModalBtn" value="done" autofocus
+                    class="w-full py-3 rounded-xl text-sm font-semibold text-white bg-lentera-600 hover:bg-lentera-700 transition-colors">
+                    Selesai &amp; Kembali ke Beranda
+                </button>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- ==================== SCRIPT INTERAKTIVITAS ==================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                // Referensi Halaman & Judul SPA
+                const pages = {
+                    home: document.getElementById('page-home'),
+                    jurnalis: document.getElementById('page-jurnalis'),
+                    desain: document.getElementById('page-desain'),
+                    form: document.getElementById('page-form')
+                };
+
+                const pageTitles = {
+                    home: 'Open Recruitment — Lentera Biru',
+                    jurnalis: 'Kelas Jurnalis — Open Recruitment Lentera Biru',
+                    desain: 'Kelas Desain Grafis — Open Recruitment Lentera Biru',
+                    form: 'Formulir Pendaftaran — Open Recruitment Lentera Biru'
+                };
+
+                // Referensi Navigasi
+                const navTabs = document.querySelectorAll('.nav-tab');
+                const navTriggers = document.querySelectorAll('[data-nav]');
+                const openSyllabusBtns = document.querySelectorAll('.open-syllabus-btn');
+                const selectAndRegisterBtns = document.querySelectorAll('.select-and-register-btn');
+
+                // Referensi Formulir
+                const form = document.getElementById('recruitmentForm');
+                const progressBar = document.getElementById('progressBar');
+                const progressText = document.getElementById('progressText');
+                const progressEl = document.getElementById('formProgressElement');
+                const kelasRadios = document.querySelectorAll('input[name="kelas"]');
+                const namaInput = document.getElementById('nama');
+                const emailInput = document.getElementById('email');
+                const whatsappInput = document.getElementById('whatsapp');
+                const instansiInput = document.getElementById('instansi');
+                const instagramInput = document.getElementById('instagram');
+                const portofolioLabel = document.getElementById('portofolioLabel');
+                const portofolioInput = document.getElementById('portofolio');
+                const portofolioHint = document.getElementById('portofolioHint');
+                const motivasiInput = document.getElementById('motivasi');
+                const komitmenInput = document.getElementById('komitmen');
+                const websiteHoneypot = document.getElementById('website');
+                const charCount = document.getElementById('charCount');
+                const resetBtn = document.getElementById('resetBtn');
+                const submitBtn = document.getElementById('submitBtn');
+                const submitBtnText = document.getElementById('submitBtnText');
+                const submitSendIcon = document.getElementById('submitSendIcon');
+                const submitSpinnerIcon = document.getElementById('submitSpinnerIcon');
+                const submitErrorBanner = document.getElementById('submitErrorBanner');
+                const submitErrorText = document.getElementById('submitErrorText');
+
+                // Referensi Modal & Salin
+                const successModal = document.getElementById('successModal');
+                const modalNama = document.getElementById('modalNama');
+                const modalKelas = document.getElementById('modalKelas');
+                const regCodeEl = document.getElementById('regCode');
+                const copyCodeBtn = document.getElementById('copyCodeBtn');
+                const copyFeedback = document.getElementById('copyFeedback');
+
+                // Live region tunggal untuk pengumuman error yang sopan
+                const liveAnnouncer = document.createElement('div');
+                liveAnnouncer.setAttribute('aria-live', 'polite');
+                liveAnnouncer.className = 'visually-hidden';
+                document.body.append(liveAnnouncer);
+
+                let announceTimer;
+                let announcedField = null;
+                const interactedControls = new WeakSet();
+                const copyTimers = new WeakMap();
+                let lastCopyMessage = '';
+
+                const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+                const INSTAGRAM_REGEX = /^[A-Za-z0-9._]{1,30}$/;
+
+                function switchPage(targetPage, moveFocus = false) {
+                    if (!pages[targetPage]) return;
+
+                    Object.keys(pages).forEach((key) => {
+                        const isTarget = key === targetPage;
+                        pages[key].classList.toggle('hidden', !isTarget);
+                        pages[key].hidden = !isTarget;
+                    });
+
+                    navTabs.forEach((tab) => {
+                        const isActive = tab.dataset.nav === targetPage;
+                        if (isActive) {
+                            tab.setAttribute('aria-current', 'page');
+                            tab.classList.add('bg-white', 'text-lentera-700', 'font-semibold', 'shadow-xs');
+                            tab.classList.remove('text-slate-600', 'hover:text-slate-900');
+                        } else {
+                            tab.removeAttribute('aria-current');
+                            tab.classList.remove('bg-white', 'text-lentera-700', 'font-semibold', 'shadow-xs');
+                            tab.classList.add('text-slate-600', 'hover:text-slate-900');
+                        }
+                    });
+
+                    document.title = pageTitles[targetPage] || pageTitles.home;
+
+                    if (moveFocus) {
+                        const heading = pages[targetPage].querySelector('.page-heading');
+                        if (heading) heading.focus({ preventScroll: true });
+                    }
+
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+
+                function updatePortfolioContext(kelasValue) {
+                    if (kelasValue === 'Jurnalis') {
+                        portofolioLabel.innerHTML = 'Tautan Contoh Liputan / Artikel Berita <span class="text-slate-400 font-normal text-xs">(Opsional)</span>';
+                        portofolioInput.placeholder = 'https://... tautan berita, artikel, atau Google Docs liputanmu';
+                        portofolioHint.textContent = 'Boleh berupa berita kampus/sekolah, artikel opini, atau kosongkan jika baru memulai.';
+                    } else if (kelasValue === 'Desain Grafis') {
+                        portofolioLabel.innerHTML = 'Tautan Portofolio Visual / Karya Desain <span class="text-slate-400 font-normal text-xs">(Opsional)</span>';
+                        portofolioInput.placeholder = 'https://behance.net/... atau link Google Drive/Instagram desain';
+                        portofolioHint.textContent = 'Boleh berupa poster, feed Instagram, atau kosongkan jika baru memulai.';
+                    } else {
+                        portofolioLabel.innerHTML = 'Tautan Portofolio / Contoh Karya <span class="text-slate-400 font-normal text-xs">(Opsional)</span>';
+                        portofolioInput.placeholder = 'https://drive.google.com/... atau tautan karya';
+                        portofolioHint.textContent = 'Boleh dikosongkan jika kamu pemula dan belum memiliki portofolio.';
+                    }
+                }
+
+                function updateProgress() {
+                    let filled = 0;
+                    const totalRequired = 7;
+
+                    if (document.querySelector('input[name="kelas"]:checked')) filled++;
+                    if (namaInput.value.trim().length > 0) filled++;
+                    if (EMAIL_REGEX.test(emailInput.value.trim())) filled++;
+                    if (whatsappInput.value.replace(/\D/g, '').length >= 10) filled++;
+                    if (instansiInput.value.trim().length > 0) filled++;
+                    if (motivasiInput.value.trim().length >= 15) filled++;
+                    if (komitmenInput.checked) filled++;
+
+                    const percent = Math.round((filled / totalRequired) * 100);
+                    progressBar.style.width = `${percent}%`;
+                    progressText.textContent = `${percent}%`;
+                    if (progressEl) progressEl.value = percent;
+                }
+
+                function linkErrorDescription(control, errorId, shown) {
+                    if (!control || !errorId) return;
+                    const ids = (control.getAttribute('aria-describedby') || '')
+                        .split(/\s+/)
+                        .filter((id) => id && id !== errorId);
+                    if (shown) ids.push(errorId);
+                    if (ids.length) control.setAttribute('aria-describedby', ids.join(' '));
+                    else control.removeAttribute('aria-describedby');
+                }
+
+                function setFieldError(control, errorId, show, customMessage = null, announce = false) {
+                    const errEl = document.getElementById(errorId);
+                    if (errEl) {
+                        if (customMessage) errEl.textContent = customMessage;
+                        errEl.classList.toggle('hidden', !show);
+                    }
+                    if (control) {
+                        control.setAttribute('aria-invalid', show ? 'true' : 'false');
+                        control.classList.toggle('field-invalid', show);
+                        linkErrorDescription(control, errorId, show);
+                    }
+
+                    if (show && announce && errEl) {
+                        clearTimeout(announceTimer);
+                        liveAnnouncer.textContent = '';
+                        announcedField = control;
+                        announceTimer = setTimeout(() => {
+                            liveAnnouncer.textContent = errEl.textContent.trim();
+                        }, 350);
+                    } else if (!show && announcedField === control) {
+                        clearTimeout(announceTimer);
+                        liveAnnouncer.textContent = '';
+                    }
+                }
+
+                function validateControl(control, { showError = true, announce = false } = {}) {
+                    if (!control) return true;
+
+                    if (control.name === 'kelas') {
+                        const ok = Boolean(document.querySelector('input[name="kelas"]:checked'));
+                        kelasRadios.forEach((radio) => {
+                            if (showError || ok) {
+                                setFieldError(radio, 'err-kelas', !ok, null, announce && radio === kelasRadios[0]);
+                            }
+                        });
+                        return ok;
+                    }
+
+                    if (control === namaInput) {
+                        const ok = namaInput.value.trim().length > 0;
+                        if (showError || ok) setFieldError(namaInput, 'err-nama', !ok, 'Nama lengkap wajib diisi.', announce);
+                        return ok;
+                    }
+
+                    if (control === emailInput) {
+                        const ok = EMAIL_REGEX.test(emailInput.value.trim());
+                        if (showError || ok) setFieldError(emailInput, 'err-email', !ok, 'Masukkan alamat email yang valid (mis. nama@email.com).', announce);
+                        return ok;
+                    }
+
+                    if (control === whatsappInput) {
+                        const digits = whatsappInput.value.replace(/\D/g, '').length;
+                        const ok = digits >= 10 && digits <= 16;
+                        if (showError || ok) setFieldError(whatsappInput, 'err-whatsapp', !ok, 'Masukkan nomor WhatsApp aktif (10–16 digit).', announce);
+                        return ok;
+                    }
+
+                    if (control === instansiInput) {
+                        const ok = instansiInput.value.trim().length > 0;
+                        if (showError || ok) setFieldError(instansiInput, 'err-instansi', !ok, 'Asal instansi atau status wajib diisi.', announce);
+                        return ok;
+                    }
+
+                    if (control === instagramInput) {
+                        const raw = instagramInput.value.trim().replace(/^@+/, '');
+                        const ok = raw === '' || INSTAGRAM_REGEX.test(raw);
+                        if (showError || ok) setFieldError(instagramInput, 'err-instagram', !ok, 'Gunakan username Instagram valid tanpa spasi.', announce);
+                        return ok;
+                    }
+
+                    if (control === portofolioInput) {
+                        const raw = portofolioInput.value.trim();
+                        let ok = raw === '';
+                        if (!ok) {
+                            try {
+                                const parsed = new URL(raw);
+                                ok = parsed.protocol === 'http:' || parsed.protocol === 'https:';
+                            } catch {
+                                ok = false;
+                            }
+                        }
+                        if (showError || ok) setFieldError(portofolioInput, 'err-portofolio', !ok, 'Masukkan URL lengkap yang valid, diawali https:// atau http://.', announce);
+                        return ok;
+                    }
+
+                    if (control === motivasiInput) {
+                        const ok = motivasiInput.value.trim().length >= 15;
+                        if (showError || ok) setFieldError(motivasiInput, 'err-motivasi', !ok, 'Ceritakan motivasimu minimal 15 karakter.', announce);
+                        return ok;
+                    }
+
+                    if (control === komitmenInput) {
+                        const ok = komitmenInput.checked;
+                        if (showError || ok) setFieldError(komitmenInput, 'err-komitmen', !ok, 'Kamu perlu menyetujui pernyataan komitmen ini.', announce);
+                        return ok;
+                    }
+
+                    return true;
+                }
+
+                function hideSubmitBanner() {
+                    submitErrorBanner.classList.add('hidden');
+                    submitErrorText.textContent = '';
+                }
+
+                function showSubmitBanner(message) {
+                    submitErrorText.textContent = message;
+                    submitErrorBanner.classList.remove('hidden');
+                }
+
+                function setSubmitting(submitting) {
+                    submitBtn.disabled = submitting;
+                    submitBtn.setAttribute('aria-busy', submitting ? 'true' : 'false');
+                    submitBtnText.textContent = submitting ? 'Mengirim Data...' : 'Kirim Pendaftaran';
+                    submitSendIcon.classList.toggle('hidden', submitting);
+                    submitSpinnerIcon.classList.toggle('hidden', !submitting);
+                }
+
+                function clearAllErrors() {
+                    [...kelasRadios, namaInput, emailInput, whatsappInput, instansiInput, instagramInput, portofolioInput, motivasiInput, komitmenInput]
+                        .forEach((ctrl) => {
+                            ctrl.setAttribute('aria-invalid', 'false');
+                            ctrl.classList.remove('field-invalid');
+                            if (ctrl.dataset.error) linkErrorDescription(ctrl, ctrl.dataset.error, false);
+                        });
+                    ['err-kelas', 'err-nama', 'err-email', 'err-whatsapp', 'err-instansi', 'err-instagram', 'err-portofolio', 'err-motivasi', 'err-komitmen']
+                        .forEach((id) => {
+                            const el = document.getElementById(id);
+                            if (el) el.classList.add('hidden');
+                        });
+                    hideSubmitBanner();
+                }
+
+                // Inisialisasi status aria-invalid="false" sejak awal (mencegah pembacaan premature error di Safari/Firefox)
+                clearAllErrors();
+
+                // Event Navigasi Umum
+                navTriggers.forEach((btn) => {
+                    btn.addEventListener('click', () => switchPage(btn.dataset.nav, true));
+                });
+
+                // Tombol "Lihat Materi" di dalam kartu radio formulir
+                openSyllabusBtns.forEach((btn) => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        switchPage(btn.dataset.openPage, true);
+                    });
+                });
+
+                // Tombol "Pilih Kelas" / "Daftar Kelas ..."
+                selectAndRegisterBtns.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const kelasName = btn.dataset.selectKelas;
+                        kelasRadios.forEach((radio) => {
+                            radio.checked = radio.value === kelasName;
+                        });
+                        validateControl(kelasRadios[0], { showError: false });
+                        updatePortfolioContext(kelasName);
+                        updateProgress();
+                        switchPage('form', true);
+                    });
+                });
+
+                // Perubahan pilihan kelas pada form
+                kelasRadios.forEach((radio) => {
+                    radio.addEventListener('change', () => {
+                        validateControl(radio, { showError: true, announce: true });
+                        updatePortfolioContext(radio.value);
+                        updateProgress();
+                    });
+                });
+
+                // Hitung karakter motivasi
+                motivasiInput.addEventListener('input', () => {
+                    charCount.textContent = `${motivasiInput.value.length} / 300`;
+                    validateControl(motivasiInput, { showError: false });
+                    updateProgress();
+                });
+
+                // Validasi non-intrusif: hapus error saat mengetik, validasi saat blur jika sudah disentuh
+                const validatedFields = [namaInput, emailInput, whatsappInput, instansiInput, instagramInput, portofolioInput, motivasiInput];
+                validatedFields.forEach((input) => {
+                    input.addEventListener('input', () => {
+                        interactedControls.add(input);
+                        hideSubmitBanner();
+                        if (input.getAttribute('aria-invalid') === 'true') {
+                            validateControl(input, { showError: false });
+                        }
+                        updateProgress();
+                    });
+
+                    input.addEventListener('blur', () => {
+                        if (interactedControls.has(input)) {
+                            validateControl(input, { showError: true, announce: true });
+                        }
+                    });
+                });
+
+                komitmenInput.addEventListener('change', () => {
+                    hideSubmitBanner();
+                    validateControl(komitmenInput, { showError: true, announce: true });
+                    updateProgress();
+                });
+
+                // Reset Formulir
+                resetBtn.addEventListener('click', () => {
+                    setTimeout(() => {
+                        charCount.textContent = '0 / 300';
+                        updatePortfolioContext('');
+                        clearAllErrors();
+                        updateProgress();
+                    }, 10);
+                });
+
+                // Submit Formulir -> POST /api/submit (Google Sheets)
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    hideSubmitBanner();
+
+                    const checks = [
+                        { ok: validateControl(kelasRadios[0], { showError: true }), target: kelasRadios[0] },
+                        { ok: validateControl(namaInput, { showError: true }), target: namaInput },
+                        { ok: validateControl(emailInput, { showError: true }), target: emailInput },
+                        { ok: validateControl(whatsappInput, { showError: true }), target: whatsappInput },
+                        { ok: validateControl(instansiInput, { showError: true }), target: instansiInput },
+                        { ok: validateControl(instagramInput, { showError: true }), target: instagramInput },
+                        { ok: validateControl(portofolioInput, { showError: true }), target: portofolioInput },
+                        { ok: validateControl(motivasiInput, { showError: true }), target: motivasiInput },
+                        { ok: validateControl(komitmenInput, { showError: true }), target: komitmenInput }
+                    ];
+
+                    const firstFailed = checks.find((item) => !item.ok);
+                    if (firstFailed) {
+                        firstFailed.target.focus({ preventScroll: false });
+                        firstFailed.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        return;
+                    }
+
+                    const selectedKelas = document.querySelector('input[name="kelas"]:checked')?.value || '';
+                    const selectedLevel = document.querySelector('input[name="level"]:checked')?.value || 'Pemula (Baru Belajar)';
+
+                    const payload = {
+                        kelas: selectedKelas,
+                        level: selectedLevel,
+                        nama: namaInput.value.trim(),
+                        email: emailInput.value.trim(),
+                        whatsapp: whatsappInput.value.trim(),
+                        instansi: instansiInput.value.trim(),
+                        instagram: instagramInput.value.trim(),
+                        portofolio: portofolioInput.value.trim(),
+                        motivasi: motivasiInput.value.trim(),
+                        komitmen: komitmenInput.checked,
+                        website: websiteHoneypot.value
+                    };
+
+                    setSubmitting(true);
+
+                    try {
+                        const res = await fetch('/api/submit', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        const result = await res.json().catch(() => ({}));
+
+                        if (!res.ok || result.ok !== true) {
+                            if (result.errors && typeof result.errors === 'object') {
+                                const fieldMap = {
+                                    kelas: [kelasRadios[0], 'err-kelas'],
+                                    nama: [namaInput, 'err-nama'],
+                                    email: [emailInput, 'err-email'],
+                                    whatsapp: [whatsappInput, 'err-whatsapp'],
+                                    instansi: [instansiInput, 'err-instansi'],
+                                    instagram: [instagramInput, 'err-instagram'],
+                                    portofolio: [portofolioInput, 'err-portofolio'],
+                                    motivasi: [motivasiInput, 'err-motivasi'],
+                                    komitmen: [komitmenInput, 'err-komitmen']
+                                };
+                                Object.entries(result.errors).forEach(([key, msg]) => {
+                                    const entry = fieldMap[key];
+                                    if (entry) setFieldError(entry[0], entry[1], true, msg, false);
+                                });
+                            }
+                            showSubmitBanner(result.message || 'Gagal mengirim pendaftaran. Silakan periksa koneksi atau coba lagi.');
+                            submitErrorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            return;
+                        }
+
+                        // Tampilkan Modal Sukses Native
+                        modalNama.textContent = result.nama || payload.nama;
+                        modalKelas.textContent = `Kelas ${result.kelas || selectedKelas}`;
+                        regCodeEl.textContent = result.regCode || 'LB-2026-0000';
+                        copyFeedback.textContent = '';
+                        copyFeedback.dataset.visible = 'false';
+                        copyCodeBtn.removeAttribute('data-copied');
+                        copyCodeBtn.removeAttribute('data-failed');
+                        document.title = 'Pendaftaran Berhasil — Lentera Biru';
+                        successModal.showModal();
+                    } catch (networkErr) {
+                        console.error('Submit error:', networkErr);
+                        showSubmitBanner('Tidak dapat terhubung ke server pendaftaran (/api/submit). Pastikan halaman dibuka melalui server Vercel/dev dan koneksi internet aktif.');
+                        submitErrorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } finally {
+                        setSubmitting(false);
+                    }
+                });
+
+                // Salin Kode Registrasi (Async Clipboard API + fallback legacyCopy, tanpa menonaktifkan tombol)
+                function legacyCopy(text) {
+                    const previousFocus = document.activeElement;
+                    const field = Object.assign(document.createElement('textarea'), { value: text });
+                    field.setAttribute('readonly', '');
+                    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+                    document.body.append(field);
+                    field.select();
+                    try {
+                        return document.execCommand('copy');
+                    } finally {
+                        field.remove();
+                        previousFocus?.focus({ preventScroll: true });
+                    }
+                }
+
+                function reportCopyResult(button, ok) {
+                    clearTimeout(copyTimers.get(button));
+                    button.removeAttribute('data-copied');
+                    button.removeAttribute('data-failed');
+
+                    let msg = ok ? 'Kode berhasil disalin!' : 'Gagal menyalin kode.';
+                    if (msg === lastCopyMessage) msg += '\u00A0';
+                    lastCopyMessage = msg;
+
+                    copyFeedback.textContent = '';
+                    void button.offsetWidth;
+                    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+                    copyFeedback.dataset.visible = 'true';
+                    requestAnimationFrame(() => {
+                        copyFeedback.textContent = msg;
+                    });
+
+                    copyTimers.set(button, setTimeout(() => {
+                        button.removeAttribute('data-copied');
+                        button.removeAttribute('data-failed');
+                        copyFeedback.dataset.visible = 'false';
+                        copyFeedback.textContent = '';
+                    }, 2200));
+                }
+
+                async function copyTargetText(button, target) {
+                    const text = target?.innerText?.trim();
+                    if (!text) return;
+                    try {
+                        if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+                        await navigator.clipboard.writeText(text);
+                        reportCopyResult(button, true);
+                    } catch {
+                        reportCopyResult(button, legacyCopy(text));
+                    }
+                }
+
+                document.addEventListener('command', (event) => {
+                    if (event.command === '--copy') {
+                        copyTargetText(event.source, event.target);
+                    }
+                }, true);
+
+                if (!('CommandEvent' in window)) {
+                    copyCodeBtn.addEventListener('click', (event) => {
+                        if (event.defaultPrevented) return;
+                        const target = document.getElementById(copyCodeBtn.getAttribute('commandfor'));
+                        if (target) copyTargetText(copyCodeBtn, target);
+                    });
+                }
+
+                // Fallback light-dismiss untuk browser yang belum mendukung <dialog closedby="any">
+                if (!('closedBy' in HTMLDialogElement.prototype)) {
+                    const isOutsideDialog = (event, dialog) => {
+                        const rect = dialog.getBoundingClientRect();
+                        return (
+                            event.clientX < rect.left ||
+                            event.clientX > rect.right ||
+                            event.clientY < rect.top ||
+                            event.clientY > rect.bottom
+                        );
+                    };
+                    let pressedOutside = false;
+                    successModal.addEventListener('pointerdown', (e) => {
+                        pressedOutside = isOutsideDialog(e, successModal);
+                    });
+                    successModal.addEventListener('pointerup', (e) => {
+                        if (pressedOutside && isOutsideDialog(e, successModal)) {
+                            successModal.close();
+                        }
+                    });
+                }
+
+                // Tangani penutupan dialog (via tombol form[method=dialog], Esc, atau klik backdrop)
+                successModal.addEventListener('close', () => {
+                    successModal.returnValue = '';
+                    form.reset();
+                    charCount.textContent = '0 / 300';
+                    updatePortfolioContext('');
+                    clearAllErrors();
+                    updateProgress();
+                    switchPage('home', true);
+                });
+
+                // Inisialisasi Halaman Awal ke Beranda
+                switchPage('home', false);
+                updateProgress();
+            } catch (error) {
+                console.error('Terjadi kesalahan saat menginisialisasi halaman:', error);
+            }
+        });
+    </script>
+</body>
+</html>
